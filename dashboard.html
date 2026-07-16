@@ -1,0 +1,346 @@
+<title>Spyder console</title>
+<style>
+:root{
+  --bg:#11141A; --surface-1:#181C24; --surface-2:#1F242E; --surface-3:#262C38;
+  --border:#2A3040; --border-strong:#3A4155;
+  --text-primary:#E8E6DE; --text-secondary:#9CA0AC; --text-muted:#6B7180;
+  --accent:#B8843C; --accent-soft:rgba(184,132,60,0.14);
+  --success:#5FA872; --warning:#D9A73B; --danger:#C4534A;
+  --cat-purple:#8F82E8; --cat-teal:#3FBFA0; --cat-coral:#D97757; --cat-gray:#8A8F9C;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg)}
+.shell{display:flex;background:var(--bg);color:var(--text-primary);font-family:var(--sans);height:100vh;overflow:hidden}
+.rail{width:216px;flex:none;background:var(--surface-1);border-right:0.5px solid var(--border);padding:20px 0;display:flex;flex-direction:column}
+.rail-brand{font-family:var(--mono);font-size:13px;letter-spacing:0.06em;color:var(--text-primary);padding:0 20px 18px;border-bottom:0.5px solid var(--border);margin-bottom:8px}
+.rail-brand span{color:var(--accent)}
+.navitem{padding:12px 20px;cursor:pointer;border-left:2px solid transparent;transition:background .12s}
+.navitem:hover{background:var(--surface-2)}
+.navitem.active{background:var(--accent-soft);border-left-color:var(--accent)}
+.navitem .t{font-family:var(--mono);font-size:13px;color:var(--text-primary)}
+.navitem.active .t{color:var(--accent)}
+.navitem .s{font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:3px}
+.rail-foot{margin-top:auto;padding:14px 20px 0;border-top:0.5px solid var(--border)}
+.rail-foot .row{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--text-secondary);margin-bottom:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--cat-teal);flex:none}
+.dot.pulse{animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.dot.pulse{animation:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.statusbar{display:flex;align-items:baseline;justify-content:space-between;padding:18px 28px;border-bottom:0.5px solid var(--border);flex:none}
+.statusbar h1{font-size:18px;font-weight:500;margin:0;color:var(--text-primary)}
+.statusbar p{display:none}
+.statusbar .meta{font-family:var(--mono);font-size:11px;color:var(--text-secondary);text-align:right}
+.content{padding:24px 28px;overflow:auto;flex:1}
+.pane{display:none}
+.pane.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:16px}
+.card h3{font-size:13px;font-weight:500;margin:0 0 3px;color:var(--text-primary)}
+.card .sub{font-family:var(--mono);font-size:11px;color:var(--text-muted);margin:0 0 12px}
+.card .desc{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:0 0 12px}
+.diagram-frame{background:#fff;border-radius:8px;overflow:hidden;border:0.5px solid var(--border-strong);cursor:zoom-in;position:relative}
+.diagram-frame svg{display:block;width:100%;height:auto}
+.diagram-frame::after{content:"click to focus";position:absolute;right:8px;bottom:8px;font-family:var(--mono);font-size:10px;color:#8A8F9C;background:#ffffffcc;padding:2px 6px;border-radius:4px;opacity:0;transition:opacity .12s}
+.diagram-frame:hover::after{opacity:1}
+.graph-frame{border-radius:8px;overflow:hidden;border:0.5px solid var(--border-strong);cursor:zoom-in;position:relative}
+.graph-frame::after{content:"click to focus";position:absolute;right:8px;bottom:8px;font-family:var(--mono);font-size:10px;color:#c9c4b6;background:#101113cc;padding:2px 6px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:1}
+.graph-frame:hover::after{opacity:1}
+.graph-svg{display:block;width:100%;height:auto;background:#101113}
+.edge{stroke:#4a4842;stroke-width:1}
+.node-alert{stroke:#17181b;stroke-width:1.5}
+.node-entity{stroke:#17181b;stroke-width:1}
+.node-label{fill:#c9c4b6;font-size:9px;font-family:ui-monospace,monospace;text-anchor:middle}
+.taglist{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:4px}
+.tag.purple{background:rgba(143,130,232,.15);color:var(--cat-purple)}
+.tag.teal{background:rgba(63,191,160,.15);color:var(--cat-teal)}
+.tag.coral{background:rgba(217,119,87,.15);color:var(--cat-coral)}
+.tag.gray{background:rgba(138,143,156,.15);color:var(--cat-gray)}
+.prompt-card{background:var(--surface-1);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.prompt-card .prompt{font-size:13px;color:var(--text-primary);margin:0 0 10px;line-height:1.6}
+.prompt-card .cmd{font-family:var(--mono);font-size:12px;color:var(--accent);margin:0 0 10px}
+.prompt-card .cmd::before{content:"$ ";color:var(--text-muted)}
+.prompt-card .out{font-size:13px;color:var(--text-secondary);line-height:1.6;margin:0 0 10px}
+.console-layout{display:grid;grid-template-columns:240px 1fr;gap:16px}
+.btnlist{display:flex;flex-direction:column;gap:8px}
+.pbtn{font-family:var(--mono);font-size:12px;text-align:left;background:var(--surface-1);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-primary);cursor:pointer}
+.pbtn:hover{border-color:var(--border-strong);background:var(--surface-2)}
+.pbtn:disabled{opacity:.5;cursor:not-allowed}
+.pbtn .n{color:var(--text-muted);margin-right:6px}
+.term{background:#0B0D12;border:0.5px solid var(--border-strong);border-radius:8px;padding:16px;font-family:var(--mono);font-size:12px;line-height:1.7;min-height:420px;white-space:pre-wrap;color:var(--text-secondary)}
+.term .conclude{color:var(--accent)}
+.term .empty{color:var(--text-muted)}
+.bench-table-wrap{margin:10px 0 4px;overflow-x:auto;white-space:normal}
+.bench-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px;color:var(--text-secondary)}
+.bench-table caption{caption-side:top;text-align:left;color:var(--accent);font-size:12px;margin-bottom:6px}
+.bench-table th,.bench-table td{border:0.5px solid var(--border);padding:6px 10px;text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
+.bench-table thead th{color:var(--text-primary);background:var(--surface-2)}
+.bench-table tbody th{color:var(--text-primary);font-weight:500}
+.bench-table tfoot td{color:var(--text-muted);border-top:0.5px solid var(--border-strong)}
+.bench-table td.n{color:var(--text-muted);width:24px}
+.bench-table td.lbl{color:var(--text-primary);white-space:nowrap}
+.bench-table td.val{color:var(--accent);white-space:nowrap}
+.bench-table td.det{color:var(--text-secondary)}
+.term .err{color:var(--danger)}
+.livebar{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.zoom-overlay{position:fixed;inset:0;background:rgba(6,8,12,.86);display:none;align-items:center;justify-content:center;z-index:50;padding:5vh 5vw}
+.zoom-overlay.open{display:flex}
+.zoom-body{background:var(--surface-1);border-radius:12px;width:min(92vw,1200px);max-height:90vh;overflow:auto;padding:28px}
+.zoom-body svg{display:block;width:100%;height:auto;max-width:none}
+.zoom-close{position:fixed;top:24px;right:32px;font-family:var(--mono);font-size:12px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:8px;padding:8px 14px;cursor:pointer}
+</style>
+
+<div class="shell">
+  <div class="rail">
+    <div class="rail-brand">spyder<span>_</span>console</div>
+    <div class="navitem active" data-tab="arch"><div class="t">Architecture</div><div class="s">4 diagrams</div></div>
+    <div class="navitem" data-tab="graphs"><div class="t">Incident graphs</div><div class="s">bring your own</div></div>
+    <div class="navitem" data-tab="results"><div class="t">Prompts &amp; results</div><div class="s">template + live</div></div>
+    <div class="navitem" data-tab="live"><div class="t">Live console</div><div class="s">run it now</div></div>
+    <div class="rail-foot">
+      <div class="row"><span class="dot pulse" id="connDot"></span><span id="connLabel">connecting&#8230;</span></div>
+      <div class="row">your OpenRouter key &#183; live server</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="statusbar">
+      <div>
+        <h1 id="paneTitle">Architecture</h1>
+        <p id="paneDesc">what's actually running, not the old synthetic fixture</p>
+      </div>
+      <div class="meta">your incidents<br/>bring your own ExCyTIn data</div>
+    </div>
+
+    <div class="content">
+      <div class="pane active" id="pane-arch">
+        <div class="grid2">
+          <div class="card">
+            <h3>Pipeline overview</h3>
+            <p class="sub">demo.py &#8594; Investigator &#8594; Validator &#8594; Comparator</p>
+            <div class="diagram-frame"><svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg"><rect width="680" height="330" fill="#fff"/><defs><marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="230" y="20" width="220" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.75"/><text x="340" y="42" text-anchor="middle" font-size="14" font-weight="600" fill="#444441" font-family="Arial">demo.py CLI</text><text x="340" y="60" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">runs 6 live prompts</text><line x1="340" y1="76" x2="340" y2="100" stroke="#73726c" stroke-width="1.5"/><line x1="120" y1="100" x2="560" y2="100" stroke="#9c9a92" stroke-width="0.75" stroke-dasharray="3 3"/><line x1="120" y1="100" x2="120" y2="116" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><line x1="340" y1="100" x2="340" y2="116" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><line x1="560" y1="100" x2="560" y2="116" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><rect x="40" y="116" width="160" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.75"/><text x="120" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489" font-family="Arial">Investigator</text><text x="120" y="156" text-anchor="middle" font-size="12" fill="#534AB7" font-family="Arial">queries real DB</text><rect x="260" y="116" width="160" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.75"/><text x="340" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489" font-family="Arial">Validator</text><text x="340" y="156" text-anchor="middle" font-size="12" fill="#534AB7" font-family="Arial">IQR + peer review</text><rect x="480" y="116" width="160" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.75"/><text x="560" y="138" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489" font-family="Arial">Comparator</text><text x="560" y="156" text-anchor="middle" font-size="12" fill="#534AB7" font-family="Arial">compares incidents</text><line x1="200" y1="144" x2="260" y2="144" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><line x1="420" y1="144" x2="480" y2="144" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><line x1="120" y1="172" x2="120" y2="192" stroke="#73726c" stroke-width="1.5"/><line x1="340" y1="172" x2="340" y2="192" stroke="#73726c" stroke-width="1.5"/><line x1="560" y1="172" x2="560" y2="192" stroke="#73726c" stroke-width="1.5"/><line x1="120" y1="192" x2="560" y2="192" stroke="#9c9a92" stroke-width="0.75" stroke-dasharray="3 3"/><line x1="340" y1="192" x2="340" y2="228" stroke="#73726c" stroke-width="1.5" marker-end="url(#a1)"/><rect x="230" y="228" width="220" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.75"/><text x="340" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="#085041" font-family="Arial">OpenRouter API</text><text x="340" y="268" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="Arial">llama-3.3-70b + gpt-oss-20b</text><text x="340" y="308" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">gray = orchestration &#183; purple = live agent &#183; teal = external API</text></svg></div>
+          </div>
+          <div class="card">
+            <h3>Investigator detail</h3>
+            <p class="sub">read-only SQL, up to 2 self-corrections</p>
+            <div class="diagram-frame"><svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg"><rect width="680" height="170" fill="#fff"/><defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="340" y="50" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">&#8635; self-corrects up to 2&#215;</text><rect x="40" y="70" width="180" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.75"/><text x="130" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#085041" font-family="Arial">Real ExCyTIn DB</text><text x="130" y="110" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="Arial">MySQL, read-only SQL</text><line x1="220" y1="98" x2="260" y2="98" stroke="#73726c" stroke-width="1.5" marker-start="url(#a2)" marker-end="url(#a2)"/><rect x="260" y="70" width="160" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.75"/><text x="340" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#3C3489" font-family="Arial">Investigator</text><text x="340" y="110" text-anchor="middle" font-size="12" fill="#534AB7" font-family="Arial">OpenRouter-driven</text><line x1="420" y1="98" x2="460" y2="98" stroke="#73726c" stroke-width="1.5" marker-end="url(#a2)"/><rect x="460" y="70" width="180" height="56" rx="8" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.75"/><text x="550" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#633806" font-family="Arial">Agentic benchmark</text><text x="550" y="110" text-anchor="middle" font-size="12" fill="#854F0B" font-family="Arial">scores vs ground truth</text><text x="340" y="150" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">purple = live agent &#183; teal = real DB &#183; amber = scoring output</text></svg></div>
+          </div>
+          <div class="card">
+            <h3>MCP interop layer</h3>
+            <p class="sub">any MCP client, same real tools</p>
+            <div class="diagram-frame"><svg viewBox="0 0 680 170" xmlns="http://www.w3.org/2000/svg"><rect width="680" height="170" fill="#fff"/><defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="40" y="70" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.75"/><text x="130" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#444441" font-family="Arial">External client</text><text x="130" y="110" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">any MCP client</text><line x1="220" y1="98" x2="260" y2="98" stroke="#73726c" stroke-width="1.5" marker-start="url(#a3)" marker-end="url(#a3)"/><rect x="260" y="70" width="160" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.75"/><text x="340" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#712B13" font-family="Arial">MCP server</text><text x="340" y="110" text-anchor="middle" font-size="12" fill="#993C1D" font-family="Arial">read-only, isolated</text><line x1="420" y1="98" x2="460" y2="98" stroke="#73726c" stroke-width="1.5" marker-start="url(#a3)" marker-end="url(#a3)"/><rect x="460" y="70" width="180" height="56" rx="8" fill="#E1F5EE" stroke="#0F6E56" stroke-width="0.75"/><text x="550" y="92" text-anchor="middle" font-size="14" font-weight="600" fill="#085041" font-family="Arial">SQL tool belt</text><text x="550" y="110" text-anchor="middle" font-size="12" fill="#0F6E56" font-family="Arial">same tools, real DB</text><text x="340" y="150" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">gray = external &#183; coral = new MCP layer &#183; teal = real DB tools</text></svg></div>
+          </div>
+          <div class="card">
+            <h3>Benchmark outputs</h3>
+            <p class="sub">two scoring paths, code vs judgment</p>
+            <div class="diagram-frame"><svg viewBox="0 0 680 330" xmlns="http://www.w3.org/2000/svg"><rect width="680" height="330" fill="#fff"/><defs><marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="250" y="20" width="180" height="56" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.75"/><text x="340" y="42" text-anchor="middle" font-size="14" font-weight="600" fill="#444441" font-family="Arial">Case file</text><text x="340" y="60" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">nodes, edges, tool log</text><line x1="340" y1="76" x2="185" y2="140" stroke="#73726c" stroke-width="1.5" marker-end="url(#a4)"/><line x1="340" y1="76" x2="495" y2="140" stroke="#73726c" stroke-width="1.5" marker-end="url(#a4)"/><rect x="40" y="140" width="290" height="150" rx="12" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.75"/><text x="60" y="168" font-size="14" font-weight="600" fill="#0C447C" font-family="Arial">Agentic performance benchmark</text><text x="60" y="186" font-size="12" fill="#185FA5" font-family="Arial">code-computed, objective</text><text x="60" y="210" font-size="12" fill="#185FA5" font-family="Arial">&#8211; node &amp; edge P/R/F1</text><text x="60" y="230" font-size="12" fill="#185FA5" font-family="Arial">&#8211; self-corrections, cost</text><text x="60" y="250" font-size="12" fill="#185FA5" font-family="Arial">&#8211; F1 per dollar spent</text><text x="60" y="270" font-size="12" fill="#185FA5" font-family="Arial">&#8211; table coverage</text><rect x="350" y="140" width="290" height="150" rx="12" fill="#FAECE7" stroke="#993C1D" stroke-width="0.75"/><text x="370" y="168" font-size="14" font-weight="600" fill="#712B13" font-family="Arial">Investigation benchmark (IQR)</text><text x="370" y="186" font-size="12" fill="#993C1D" font-family="Arial">code + Validator judgment</text><text x="370" y="210" font-size="12" fill="#993C1D" font-family="Arial">&#8211; access, timeline, ATT&amp;CK</text><text x="370" y="230" font-size="12" fill="#993C1D" font-family="Arial">&#8211; risk scope, triage speed</text><text x="370" y="250" font-size="12" fill="#993C1D" font-family="Arial">&#8211; chain-of-custody (judg.)</text><text x="370" y="270" font-size="12" fill="#993C1D" font-family="Arial">&#8211; root-cause (judgment)</text><text x="340" y="312" text-anchor="middle" font-size="12" fill="#5F5E5A" font-family="Arial">gray = data &#183; blue = code metric &#183; coral = judgment</text></svg></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-graphs">
+        <div class="grid2">
+          <div class="card">
+            <h3>Incident A</h3>
+            <p class="sub">edit real_fixtures.py's INCIDENT_REGISTRY to point at your own incident</p>
+            <p class="desc">This panel renders whichever incident you configure as your first entry in <code>INCIDENT_REGISTRY</code>. Nothing is pre-loaded &#8212; bring your own ExCyTIn incident (see README).</p>
+            <div class="graph-frame" style="background:#101113;padding:40px 20px;display:flex;align-items:center;justify-content:center;min-height:200px;cursor:default"><p style="font-family:var(--mono);font-size:12px;color:#c9c4b6;text-align:center;max-width:480px;line-height:1.7">Run <code>python render_incident_graphs.py</code> after extracting your own incident graph (see README &#8212; "Bring your own ExCyTIn data") to render a real force-directed graph here.</p></div>
+          </div>
+          <div class="card">
+            <h3>Incident B</h3>
+            <p class="sub">edit real_fixtures.py's INCIDENT_REGISTRY to point at your own incident</p>
+            <p class="desc">This panel renders whichever incident you configure as your second entry in <code>INCIDENT_REGISTRY</code>. Pick two structurally different incidents (e.g. identity-centric vs. endpoint-centric) to see a meaningful comparison on the Prompts &amp; results tab.</p>
+            <div class="graph-frame" style="background:#101113;padding:40px 20px;display:flex;align-items:center;justify-content:center;min-height:200px;cursor:default"><p style="font-family:var(--mono);font-size:12px;color:#c9c4b6;text-align:center;max-width:480px;line-height:1.7">Run <code>python render_incident_graphs.py</code> after extracting your own incident graph (see README &#8212; "Bring your own ExCyTIn data") to render a real force-directed graph here.</p></div>
+          </div>
+        </div>
+        <p style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:14px">real force-directed layout (networkx spring_layout) over your own incident graphml &#8212; hover any node for its full label, click to focus</p>
+      </div>
+
+      <div class="pane" id="pane-results">
+        <p style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin:0 0 14px">these 6 prompts drive the whole demo &#8212; run them from the Live console tab against your own data; each card below shows the prompt and the command it maps to</p>
+        <div class="prompt-card">
+          <p class="prompt">"Do you have the incident graph and details for alert &lt;incident&gt;?"</p>
+          <p class="cmd">demo.py check &lt;incident&gt;</p>
+          <p class="out">Prints the seed alert and real node/edge counts from your configured incident.</p>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt">"Do you have the incident graph and details for alert &lt;incident&gt;?"</p>
+          <p class="cmd">demo.py check &lt;incident&gt;</p>
+          <p class="out">Same as above, for your second configured incident.</p>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt">"Investigate alert &lt;incident&gt; with the Investigator agent and show the Agentic Benchmark table."</p>
+          <p class="cmd">demo.py investigate &lt;incident&gt; --verbose</p>
+          <p class="out">Runs the real Investigator against your live database and OpenRouter key; the Agentic Benchmark table (node/edge P/R/F1, cost, tokens, self-corrections) renders here and on the Live console tab.</p>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt">"Investigate alert &lt;incident&gt; with the Investigator agent and show the Agentic Benchmark table."</p>
+          <p class="cmd">demo.py investigate &lt;incident&gt; --verbose</p>
+          <p class="out">Same as above, for your second configured incident.</p>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt">"Run the validator agent and verify investigations done by investigator agent and summarize in 2 sentences. 1 sentence each for 2 incidents. Show the investigation benchmark table as well for both incidents."</p>
+          <p class="cmd">demo.py validate</p>
+          <p class="out">Runs after both investigate steps above &#8212; the Validator peer-reviews each case file (no ground truth access) and the full 7-component IQR table renders for each incident.</p>
+        </div>
+        <div class="prompt-card">
+          <p class="prompt">"Run the comparator agent and synthesize the findings across both incidents."</p>
+          <p class="cmd">demo.py compare</p>
+          <p class="out">Runs after validate &#8212; synthesizes what differed between your two incidents and why.</p>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-live">
+        <div class="console-layout">
+          <div>
+            <p style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin:0 0 10px">ready-to-run prompts</p>
+            <div class="btnlist" id="btnlist">
+              <button class="pbtn" data-p="1"><span class="n">1</span>check 134</button>
+              <button class="pbtn" data-p="2"><span class="n">2</span>check 34</button>
+              <button class="pbtn" data-p="3"><span class="n">3</span>investigate 134 --verbose</button>
+              <button class="pbtn" data-p="4"><span class="n">4</span>investigate 34 --verbose</button>
+              <button class="pbtn" data-p="5"><span class="n">5</span>validate</button>
+              <button class="pbtn" data-p="6"><span class="n">6</span>compare</button>
+            </div>
+          </div>
+          <div>
+            <div class="livebar"><span class="dot pulse" id="liveDot" style="background:var(--text-muted)"></span><span id="liveLabel">idle &#8212; click a prompt to run it live</span></div>
+            <div class="term" id="term"><span class="empty">$ waiting for a command&#8230;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="zoom-overlay" id="zoomOverlay">
+  <button class="zoom-close" id="zoomClose">close &#8592;</button>
+  <div class="zoom-body" id="zoomBody"></div>
+</div>
+
+<script>
+const panes = {arch:['Architecture','what’s actually running, not the old synthetic fixture'],
+  graphs:['Incident graphs','ground-truth structure for 134 and 34'],
+  results:['Prompts & results','all 6 video-script prompts, real output'],
+  live:['Live console','same commands, run for real against the box']};
+document.querySelectorAll('.navitem').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    const k=el.dataset.tab;
+    document.getElementById('pane-'+k).classList.add('active');
+    document.getElementById('paneTitle').textContent=panes[k][0];
+    document.getElementById('paneDesc').textContent=panes[k][1];
+  });
+});
+
+const zoomOverlay = document.getElementById('zoomOverlay');
+const zoomBody = document.getElementById('zoomBody');
+document.querySelectorAll('.diagram-frame, .graph-frame').forEach(frame=>{
+  frame.addEventListener('click',()=>{
+    zoomBody.innerHTML = frame.querySelector('svg').outerHTML;
+    zoomOverlay.classList.add('open');
+  });
+});
+function closeZoom(){ zoomOverlay.classList.remove('open'); zoomBody.innerHTML=''; }
+document.getElementById('zoomClose').addEventListener('click', closeZoom);
+zoomOverlay.addEventListener('click', e=>{ if(e.target===zoomOverlay) closeZoom(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeZoom(); });
+
+const term = document.getElementById('term');
+const dot = document.getElementById('liveDot');
+const label = document.getElementById('liveLabel');
+let running = false;
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+function renderBenchTable(p){
+  const wrap = document.createElement('div');
+  wrap.className = 'bench-table-wrap';
+  const table = document.createElement('table');
+  table.className = 'bench-table';
+  if(p.type === 'agentic'){
+    const f1d = p.f1_per_dollar != null ? ' &middot; F1/$=' + p.f1_per_dollar.toFixed(1) : '';
+    const cov = p.coverage_pct != null ? ' (' + p.coverage_pct + '%)' : '';
+    table.innerHTML =
+      '<caption>Agentic performance benchmark &#8212; incident ' + p.incident + '</caption>' +
+      '<thead><tr><th></th><th>precision</th><th>recall</th><th>F1</th></tr></thead>' +
+      '<tbody>' +
+      '<tr><th>node</th><td>' + p.node.precision.toFixed(3) + '</td><td>' + p.node.recall.toFixed(3) + '</td><td>' + p.node.f1.toFixed(3) + '</td></tr>' +
+      '<tr><th>edge</th><td>' + p.edge.precision.toFixed(3) + '</td><td>' + p.edge.recall.toFixed(3) + '</td><td>' + p.edge.f1.toFixed(3) + '</td></tr>' +
+      '</tbody><tfoot>' +
+      '<tr><td colspan="4">calls=' + p.calls + ' &middot; tokens=' + p.prompt_tokens + '+' + p.completion_tokens + ' &middot; cost=$' + p.cost_usd.toFixed(5) + f1d + '</td></tr>' +
+      '<tr><td colspan="4">table coverage: ' + p.coverage_hits + '/' + p.reference_tables + cov + ' &middot; self-corrections: ' + p.self_corrections + '</td></tr>' +
+      '</tfoot>';
+  } else if(p.type === 'iqr'){
+    const rows = p.rows.map(r =>
+      '<tr><td class="n">' + r.n + '</td><td class="lbl">' + escapeHtml(r.label) + '</td><td class="val">' + escapeHtml(r.value) + '</td><td class="det">' + escapeHtml(r.detail) + '</td></tr>'
+    ).join('');
+    table.innerHTML =
+      '<caption>Investigation performance benchmark (IQR) &#8212; incident ' + p.incident + '</caption>' +
+      '<thead><tr><th>#</th><th>component</th><th>value</th><th>detail</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>';
+  }
+  wrap.appendChild(table);
+  return wrap;
+}
+
+document.querySelectorAll('.pbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    if(running) return;
+    running = true;
+    document.querySelectorAll('.pbtn').forEach(b=>b.disabled=true);
+    term.innerHTML='';
+    dot.style.background='var(--cat-teal)';
+    label.textContent='running live — '+btn.textContent.trim();
+    const es = new EventSource('/run/'+btn.dataset.p);
+    es.onmessage = (ev)=>{
+      const text = JSON.parse(ev.data);
+      const div = document.createElement('div');
+      if(text.includes('concludes') || text.includes('CONFIRMED')) div.className='conclude';
+      div.textContent = text;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+    };
+    es.addEventListener('table', (ev)=>{
+      const payload = JSON.parse(ev.data);
+      term.appendChild(renderBenchTable(payload));
+      term.scrollTop = term.scrollHeight;
+    });
+    es.addEventListener('done', ()=>{
+      es.close();
+      running=false;
+      document.querySelectorAll('.pbtn').forEach(b=>b.disabled=false);
+      label.textContent='done — click another prompt';
+      dot.style.background='var(--text-muted)';
+    });
+    es.onerror = ()=>{
+      const div = document.createElement('div');
+      div.className='err';
+      div.textContent='connection lost or server error';
+      term.appendChild(div);
+      es.close();
+      running=false;
+      document.querySelectorAll('.pbtn').forEach(b=>b.disabled=false);
+      label.textContent='error — click another prompt';
+      dot.style.background='var(--danger)';
+    };
+  });
+});
+
+fetch('/ping').then(()=>{
+  document.getElementById('connDot').style.background='var(--cat-teal)';
+  document.getElementById('connLabel').textContent='server · connected';
+}).catch(()=>{
+  document.getElementById('connDot').style.background='var(--danger)';
+  document.getElementById('connLabel').textContent='server unreachable';
+});
+</script>

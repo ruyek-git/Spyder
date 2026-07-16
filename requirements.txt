@@ -1,0 +1,10 @@
+# Core scoring/synthetic-demo path (run.py) is stdlib-only -- nothing to install.
+
+# Real-data mode (demo.py, dashboard_server.py) needs a live MySQL connection:
+mysql-connector-python
+
+# One-time incident extraction (extract_incident.py) only:
+# networkx
+
+# Optional: MCP server (mcp_server.py) only:
+# mcp

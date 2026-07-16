@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.venv-mcp/
+
+# your own extracted data -- never commit real incident content
+incident_*_graph.json
+incident_*_layout.json
+incident_graphs.html
+report.html
+results_*.json
+validator_*.json
