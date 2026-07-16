@@ -25,6 +25,27 @@ root-cause soundness).
 **This repo ships no incident data.** Bring your own ExCyTIn database and
 your own API key &mdash; see setup below.
 
+## Screenshots
+
+The live dashboard (`dashboard_server.py`), from an actual run against real
+ExCyTIn incident data:
+
+**Prompts & results** &mdash; the 6 demo prompts with real output, including
+the Agentic Performance Benchmark table:
+![Prompts and results](screenshots/prompts-and-results.png)
+
+**Incident graphs** &mdash; real force-directed graphs (networkx
+spring_layout) over the actual incident ground truth:
+![Incident graphs](screenshots/incident-graphs.png)
+
+**Live console** &mdash; click a prompt, watch the real investigation run:
+real SQL queries, real row counts, the model's own reasoning, streamed live:
+![Live console](screenshots/live-console.png)
+
+**Investigation Benchmark (IQR)** &mdash; the Validator's 7-component peer
+review, including the 2 judgment-based components:
+![IQR benchmark table](screenshots/prompts-and-results-iqr.png)
+
 ## Quick start (zero setup, zero cost)
 
 A deterministic synthetic demo needs nothing &mdash; no database, no API
